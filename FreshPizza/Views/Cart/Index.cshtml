@@ -1,0 +1,263 @@
+﻿@{
+    ViewData["Title"] = "Корзина";
+    Layout = "_Layout";
+}
+
+<style>
+    .page-title {
+        font-size: 36px;
+        margin-bottom: 30px;
+        color: #1e88e5;
+    }
+
+    .cart-table {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+    .cart-header {
+        display: grid;
+        grid-template-columns: 3fr 1fr 1fr 1fr;
+        background: #1e88e5;
+        color: white;
+        padding: 15px 20px;
+        font-weight: bold;
+    }
+
+    .cart-item {
+        display: grid;
+        grid-template-columns: 3fr 1fr 1fr 1fr;
+        padding: 15px 20px;
+        border-bottom: 1px solid #eee;
+        align-items: center;
+    }
+
+    .quantity-control {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .quantity-btn {
+        background: #e0e0e0;
+        border: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 18px;
+    }
+
+        .quantity-btn:hover {
+            background: #1e88e5;
+            color: white;
+        }
+
+    .remove-btn {
+        background: #f44336;
+        color: white;
+        border: none;
+        padding: 5px 15px;
+        border-radius: 20px;
+        cursor: pointer;
+    }
+
+    .cart-summary {
+        margin-top: 30px;
+        text-align: right;
+    }
+
+    .total {
+        font-size: 28px;
+        font-weight: bold;
+        color: #1e88e5;
+        margin: 20px 0;
+    }
+
+    .checkout-btn {
+        background: #4caf50;
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 40px;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    .empty-cart {
+        text-align: center;
+        padding: 60px;
+        background: white;
+        border-radius: 15px;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 12px 30px;
+        background: #1e88e5;
+        color: white;
+        text-decoration: none;
+        border-radius: 30px;
+    }
+</style>
+
+<h1 class="page-title">Корзина</h1>
+
+<div id="cart-container">
+    <div style="text-align: center; padding: 40px;">Загрузка...</div>
+</div>
+
+<script>
+    let cart = [];
+
+    function updateCartCount() {
+        const total = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+        const countSpan = document.getElementById('cart-count');
+        if (countSpan) countSpan.innerText = total;
+    }
+
+    function loadCart() {
+        const saved = localStorage.getItem('freshpizza_cart');
+        if (saved) {
+            cart = JSON.parse(saved);
+        } else {
+            cart = [];
+        }
+        updateCartCount();
+        renderCart();
+    }
+
+    function saveCart() {
+        localStorage.setItem('freshpizza_cart', JSON.stringify(cart));
+        updateCartCount();
+    }
+
+    function updateQuantity(id, change) {
+        const index = cart.findIndex(item => item.id === id);
+        if (index !== -1) {
+            const newQuantity = (cart[index].quantity || 1) + change;
+            if (newQuantity <= 0) {
+                cart.splice(index, 1);
+            } else {
+                cart[index].quantity = newQuantity;
+            }
+            saveCart();
+            renderCart();
+        }
+    }
+
+    function removeItem(id) {
+        cart = cart.filter(item => item.id !== id);
+        saveCart();
+        renderCart();
+    }
+
+    function clearCart() {
+        if (confirm('Очистить всю корзину?')) {
+            cart = [];
+            saveCart();
+            renderCart();
+        }
+    }
+
+    async function checkout() {
+        if (cart.length === 0) {
+            alert('Корзина пуста');
+            return;
+        }
+
+        const response = await fetch('/Account/IsLoggedIn');
+        const data = await response.json();
+
+        if (data.isLoggedIn) {
+            const total = cart.reduce((sum, item) => sum + (item.price * (item.quantity || 1)), 0);
+
+            const orderResponse = await fetch('/Order/PlaceOrder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items: cart, totalAmount: total })
+            });
+
+            const result = await orderResponse.json();
+
+            if (result.success) {
+                localStorage.removeItem('freshpizza_cart');
+                alert('Заказ успешно оформлен!');
+                window.location.href = '/Order/Success?id=' + result.orderId;
+            } else {
+                alert(result.message || 'Ошибка при оформлении заказа');
+            }
+        } else {
+            localStorage.setItem('checkout_cart', JSON.stringify(cart));
+            window.location.href = '/Account/Login?returnUrl=/Cart/Index';
+        }
+    }
+
+    function renderCart() {
+        const container = document.getElementById('cart-container');
+
+        if (!cart || cart.length === 0) {
+            container.innerHTML = `
+                <div class="empty-cart">
+                    <h2>Корзина пуста</h2>
+                    <p style="margin-bottom: 20px;">Добавьте товары из меню</p>
+                    <a href="/" class="btn">Перейти в меню</a>
+                </div>
+            `;
+            return;
+        }
+
+        let total = 0;
+        let itemsHtml = '';
+
+        for (const item of cart) {
+            const qty = item.quantity || 1;
+            const itemTotal = item.price * qty;
+            total += itemTotal;
+
+            itemsHtml += `
+                <div class="cart-item">
+                    <div>${escapeHtml(item.name)}</div>
+                    <div>${item.price} ₽</div>
+                    <div class="quantity-control">
+                        <button class="quantity-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
+                        <span>${qty}</span>
+                        <button class="quantity-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
+                    </div>
+                    <div>
+                        <span style="margin-right: 15px;">${itemTotal} ₽</span>
+                        <button class="remove-btn" onclick="removeItem(${item.id})">Удалить</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        container.innerHTML = `
+            <div class="cart-table">
+                <div class="cart-header">
+                    <div>Товар</div>
+                    <div>Цена</div>
+                    <div>Количество</div>
+                    <div>Сумма</div>
+                </div>
+                ${itemsHtml}
+            </div>
+            <div class="cart-summary">
+                <div class="total">Итого: ${total} ₽</div>
+                <button class="checkout-btn" onclick="checkout()">Оформить заказ</button>
+                <button onclick="clearCart()" style="display: inline-block; margin-left: 15px; color: #f44336; background: none; border: none; cursor: pointer;">Очистить корзину</button>
+            </div>
+        `;
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    loadCart();
+</script>

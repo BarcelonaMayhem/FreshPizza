@@ -1,0 +1,201 @@
+﻿@model FreshPizza.Models.User
+@{
+    ViewData["Title"] = "Личный кабинет";
+    Layout = "_Layout";
+    var userName = ViewBag.UserName;
+    var userPhone = ViewBag.UserPhone;
+}
+
+<style>
+    .profile-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+        .profile-card h2 {
+            color: #1e88e5;
+            margin-bottom: 20px;
+        }
+
+    .profile-info {
+        display: flex;
+        gap: 40px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .profile-info-item {
+        background: #f5f7fa;
+        padding: 15px 25px;
+        border-radius: 12px;
+    }
+
+        .profile-info-item strong {
+            display: block;
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .profile-info-item span {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+    .logout-btn {
+        background: #f44336;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 25px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+        .logout-btn:hover {
+            background: #d32f2f;
+        }
+
+    .orders-section {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+        .orders-section h2 {
+            color: #1e88e5;
+            margin-bottom: 20px;
+        }
+
+    .order-card {
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        transition: box-shadow 0.3s;
+    }
+
+        .order-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+    }
+
+    .order-status {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .status-new {
+        background: #ff9800;
+        color: white;
+    }
+
+    .status-cooking {
+        background: #2196f3;
+        color: white;
+    }
+
+    .status-delivery {
+        background: #9c27b0;
+        color: white;
+    }
+
+    .status-delivered {
+        background: #4caf50;
+        color: white;
+    }
+
+    .order-items {
+        color: #7f8c8d;
+        font-size: 14px;
+        margin-top: 10px;
+    }
+
+    .empty-orders {
+        text-align: center;
+        padding: 40px;
+        color: #7f8c8d;
+    }
+</style>
+
+<div class="profile-card">
+    <h2>Мой профиль</h2>
+    <div class="profile-info">
+        <div class="profile-info-item">
+            <strong>Имя</strong>
+            <span>@userName</span>
+        </div>
+        <div class="profile-info-item">
+            <strong>Телефон</strong>
+            <span>@userPhone</span>
+        </div>
+    </div>
+    <a href="/Account/Logout" class="logout-btn">Выйти</a>
+</div>
+
+<div class="orders-section">
+    <h2>История заказов</h2>
+    @if (Model?.Orders != null && Model.Orders.Any())
+    {
+        foreach (var order in Model.Orders.OrderByDescending(o => o.OrderDate))
+        {
+            <div class="order-card">
+                <div class="order-header">
+                    <div>
+                        <strong>Заказ №@order.Id</strong>
+                        <span style="margin-left: 15px; color: #7f8c8d;">@order.OrderDate.ToString("dd.MM.yyyy HH:mm")</span>
+                    </div>
+                    <div>
+                        @if (order.Status == "Новый")
+                        {
+                            <span class="order-status status-new">Новый</span>
+                        }
+                        else if (order.Status == "Готовится")
+                        {
+
+                            <span class="order-status status-cooking">Готовится</span>
+                        }
+                        else if (order.Status == "В пути")
+                        {
+
+                            <span class="order-status status-delivery">В пути</span>
+                        }
+                        else
+                        {
+
+                            <span class="order-status status-delivered">Доставлен</span>
+                        }
+                    </div>
+                </div>
+                <div class="order-items">
+                    @order.OrderItemsJson
+                </div>
+                <div style="margin-top: 10px;">
+                    <strong>Сумма: @order.TotalAmount ₽</strong>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-orders">
+            <p>У вас пока нет заказов</p>
+            <a href="/Menu/Pizzas" style="color: #1e88e5; margin-top: 10px; display: inline-block;">Сделать первый заказ</a>
+        </div>
+    }
+</div>

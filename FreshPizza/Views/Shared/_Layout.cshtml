@@ -1,0 +1,727 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FreshPizza</title>
+    <link rel="icon" href="data:,">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #2c3e50;
+        }
+
+        .header {
+            background: white;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1e88e5;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+            .logo span {
+                color: #ff6b35;
+            }
+
+            .logo:hover {
+                opacity: 0.8;
+            }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            flex: 1;
+        }
+
+            .nav-links a {
+                text-decoration: none;
+                color: #2c3e50;
+                font-weight: 500;
+                padding: 8px 12px;
+                transition: color 0.3s;
+                white-space: nowrap;
+            }
+
+                .nav-links a:hover {
+                    color: #1e88e5;
+                }
+
+        .cart-btn {
+            background: #1e88e5;
+            color: white !important;
+            padding: 8px 20px !important;
+            border-radius: 25px;
+        }
+
+            .cart-btn:hover {
+                background: #0d47a1;
+            }
+
+        .user-name {
+            background: #e3f2fd;
+            padding: 5px 15px;
+            border-radius: 20px;
+            color: #1e88e5;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .cart-count {
+            background: #ff6b35;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 8px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        .admin-btn {
+            background: #4caf50;
+            color: white !important;
+            padding: 8px 16px !important;
+            border-radius: 20px;
+        }
+
+        .moderator-btn {
+            background: #ff9800;
+            color: white !important;
+            padding: 8px 16px !important;
+            border-radius: 20px;
+        }
+
+        .address {
+            font-size: 13px;
+            color: #2c3e50;
+            text-align: right;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+            .address div:first-child {
+                font-weight: bold;
+            }
+
+            .address div:last-child {
+                font-size: 11px;
+                color: #7f8c8d;
+            }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            min-height: calc(100vh - 200px);
+        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 30px;
+            margin-top: 60px;
+        }
+
+        /* Фильтры */
+        .filter-bar {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 10px;
+            align-items: center;
+        }
+
+        .filter-btn {
+            padding: 8px 0;
+            font-size: 16px;
+            font-weight: 500;
+            color: #7f8c8d;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            position: relative;
+        }
+
+            .filter-btn:hover {
+                color: #1e88e5;
+            }
+
+            .filter-btn.active {
+                color: #1e88e5;
+                font-weight: 600;
+            }
+
+                .filter-btn.active::after {
+                    content: '';
+                    position: absolute;
+                    bottom: -11px;
+                    left: 0;
+                    width: 100%;
+                    height: 2px;
+                    background: #1e88e5;
+                }
+
+        /* Фильтр по цене */
+        .price-filter {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-left: auto;
+        }
+
+            .price-filter input {
+                width: 80px;
+                padding: 8px 12px;
+                border: 1px solid #e0e0e0;
+                border-radius: 8px;
+                font-size: 14px;
+                text-align: center;
+            }
+
+            .price-filter button {
+                background: #1e88e5;
+                color: white;
+                border: none;
+                padding: 8px 16px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 500;
+                transition: background 0.3s;
+            }
+
+                .price-filter button:hover {
+                    background: #0d47a1;
+                }
+
+        /* Статусы товаров */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            width: auto;
+            max-width: fit-content;
+        }
+
+        .status-available {
+            background: #4caf50;
+            color: white;
+        }
+
+        .status-soon {
+            background: #ff9800;
+            color: white;
+        }
+
+        .status-out {
+            background: #f44336;
+            color: white;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            cursor: pointer;
+        }
+
+            .product-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            }
+
+        .product-image {
+            background: linear-gradient(135deg, #e3f2fd, #bbdef5);
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .product-image img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .product-info {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+            .product-name:hover {
+                color: #1e88e5;
+            }
+
+        .product-desc {
+            color: #7f8c8d;
+            font-size: 13px;
+            margin-bottom: 15px;
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        .product-price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e88e5;
+            margin-bottom: 15px;
+        }
+
+        .add-to-cart-btn {
+            width: 100%;
+            background: #1e88e5;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+            .add-to-cart-btn:hover {
+                background: #0d47a1;
+            }
+
+            .add-to-cart-btn:disabled {
+                background: #b0bec5;
+                cursor: not-allowed;
+            }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+
+        @@keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .modal-header h2 {
+                margin: 0;
+                color: #1e88e5;
+            }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-product-image {
+            background: linear-gradient(135deg, #e3f2fd, #bbdef5);
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            border-radius: 15px;
+        }
+
+        .modal-product-name {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .modal-product-desc {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .modal-product-price {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1e88e5;
+            margin-bottom: 20px;
+        }
+
+        .modal-quantity {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .modal-quantity-btn {
+            background: #e0e0e0;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+            .modal-quantity-btn:hover {
+                background: #1e88e5;
+                color: white;
+            }
+
+        .modal-quantity-value {
+            font-size: 20px;
+            font-weight: bold;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .modal-add-btn {
+            width: 100%;
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+            .modal-add-btn:hover {
+                background: #388e3c;
+            }
+
+            .modal-add-btn:disabled {
+                background: #b0bec5;
+                cursor: not-allowed;
+            }
+
+        @@media (max-width: 1100px) {
+            .header-content {
+                flex-wrap: wrap;
+            }
+
+            .nav-links {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @@media (max-width: 1200px) {
+            .products-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @@media (max-width: 900px) {
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @@media (max-width: 600px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo" onclick="location.href='/'">Fresh<span>Pizza</span></div>
+            <div class="nav-links">
+                <a href="/Menu/Pizzas">Пиццы</a>
+                <a href="/Menu/Burgers">Бургеры</a>
+                <a href="/Menu/Snacks">Закуски</a>
+                <a href="/Menu/Sets">Сеты</a>
+                <a href="/Menu/Drinks">Напитки</a>
+                <a href="/Cart" class="cart-btn">Корзина <span id="cart-count" class="cart-count">0</span></a>
+                @{
+                    var userName = Context.Session.GetString("UserName");
+                    var userRole = Context.Session.GetString("UserRole");
+                }
+                @if (!string.IsNullOrEmpty(userName))
+                {
+                    <span class="user-name">👤 @userName</span>
+                    <a href="/Account/Profile">Профиль</a>
+                    <a href="/Account/Logout">Выйти</a>
+                }
+                else
+                {
+                    <a href="/Account/Login">Войти</a>
+                    <a href="/Account/Register">Регистрация</a>
+                }
+                @if (userRole == "admin")
+                {
+                    <a href="/Admin" class="admin-btn">Админ</a>
+                    <a href="/Moderator" class="moderator-btn">Модерация</a>
+                }
+                else if (userRole == "moderator")
+                {
+                    <a href="/Moderator" class="moderator-btn">Модерация</a>
+                }
+            </div>
+            <div class="address">
+                <div>Екатеринбург, ул. Вкусная, 15</div>
+                <div>Ежедневно 10:00 - 23:00</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        @RenderBody()
+    </div>
+
+    <div class="footer">
+        <p>© 2026 FreshPizza — Доставка вкусной пиццы</p>
+        <p style="margin-top: 10px; font-size: 14px;">Екатеринбург, ул. Вкусная, 15 | +7 (999) 123-45-67</p>
+    </div>
+
+    <!-- Модальное окно для товара -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Товар</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-product-image" id="modal-image-container">
+                    <img id="modal-image" style="width: 100%; height: 100%; object-fit: cover; display: none;" />
+                    <span id="modal-image-placeholder" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;">[Фото]</span>
+                </div>
+                <div class="modal-product-name" id="modal-name"></div>
+                <div class="modal-product-desc" id="modal-desc"></div>
+                <div class="modal-product-price" id="modal-price"></div>
+                <div class="modal-quantity">
+                    <button class="modal-quantity-btn" onclick="changeModalQuantity(-1)">-</button>
+                    <span class="modal-quantity-value" id="modal-quantity">1</span>
+                    <button class="modal-quantity-btn" onclick="changeModalQuantity(1)">+</button>
+                </div>
+                <button class="modal-add-btn" id="modal-add-btn">В корзину</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('freshpizza_cart') || '[]');
+            const total = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+            const countSpan = document.getElementById('cart-count');
+            if (countSpan) countSpan.innerText = total;
+            return total;
+        }
+
+        window.addToCart = function(product, quantity) {
+            let cart = JSON.parse(localStorage.getItem('freshpizza_cart') || '[]');
+            const existingIndex = cart.findIndex(item => item.id === product.id);
+
+            if (existingIndex !== -1) {
+                cart[existingIndex].quantity = (cart[existingIndex].quantity || 1) + quantity;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: quantity
+                });
+            }
+
+            localStorage.setItem('freshpizza_cart', JSON.stringify(cart));
+            updateCartCount();
+            return true;
+        };
+
+        let currentProduct = null;
+        let modalQuantity = 1;
+
+        window.openModal = function(product) {
+            currentProduct = product;
+            modalQuantity = 1;
+            document.getElementById('modal-name').innerText = product.name;
+
+            var extendedDesc = product.desc || '';
+
+            // Пиццы
+            if (product.name.includes('Маргарита')) {
+                extendedDesc = 'Классическая итальянская пицца с нежным томатным соусом, ароматной моцареллой и свежим базиликом. Настоящий вкус Италии!';
+            } else if (product.name.includes('Пепперони')) {
+                extendedDesc = 'Острая пицца с пикантными колбасками пепперони, расплавленным сыром и томатным соусом. Для любителей поострее!';
+            } else if (product.name.includes('Гавайская')) {
+                extendedDesc = 'Экзотическая пицца с сочной курицей, сладким ананасом и тягучей моцареллой. Сочетание сладкого и соленого!';
+            } else if (product.name.includes('Грибная')) {
+                extendedDesc = 'Ароматная пицца с лесными грибами, шампиньонами и вешенками в сливочном соусе. Грибной рай!';
+            } else if (product.name.includes('Диабло')) {
+                extendedDesc = 'Адски острая пицца! Пепперони, халапеньо, острый соус и красный перец. Для настоящих ценителей острого!';
+            } else if (product.name.includes('Спайси')) {
+                extendedDesc = 'Пикантная пицца с острым соусом, пепперони и перцем халапеньо. Зажги свой вкус!';
+            } else if (product.name.includes('Четыре сыра')) {
+                extendedDesc = 'Нежнейшее сочетание моцареллы, пармезана, горгонзолы и феты. Рай для любителей сыра!';
+            } else if (product.name.includes('Мясная')) {
+                extendedDesc = 'Сытная пицца с ветчиной, пепперони, беконом и говядиной. Для настоящих мясоедов!';
+            } else if (product.name.includes('Карбонара')) {
+                extendedDesc = 'Итальянская классика с беконом, яйцом, пармезаном и сливочным соусом. Нежный и ароматный вкус!';
+            } else if (product.name.includes('Барбекю')) {
+                extendedDesc = 'Пицца с дымным соусом барбекю, курицей, беконом и красным луком. Пикантный и насыщенный вкус!';
+            }
+            // Бургеры
+            else if (product.name.includes('Чизбургер')) {
+                extendedDesc = 'Сочная говяжья котлета, расплавленный сыр чеддер, свежий салат и фирменный соус в мягкой булочке. Классика жанра!';
+            } else if (product.name.includes('Гамбургер')) {
+                extendedDesc = 'Классический бургер с сочной говяжьей котлетой, свежими овощами и нежным соусом. Просто и вкусно!';
+            } else if (product.name.includes('Двойной чизбургер')) {
+                extendedDesc = 'Двойная порция удовольствия! Две сочные котлеты, двойной сыр, хрустящий бекон. Для настоящих гурманов!';
+            } else if (product.name.includes('Острый')) {
+                extendedDesc = 'Для любителей острого! Пикантная котлета с халапеньо, острый соус чили и ломтики свежего перца. Зажги свой вкус!';
+            } else if (product.name.includes('Фрешбургер')) {
+                extendedDesc = 'Легкий и сочный бургер с куриной котлетой, свежим салатом, помидорами и легким соусом. Идеальный выбор для обеда!';
+            } else if (product.name.includes('От шефа')) {
+                extendedDesc = 'Фирменный бургер от нашего шеф-повара с говядиной, беконом, яйцом пашот и сыром. Настоящий шедевр!';
+            }
+            // Сеты
+            else if (product.name.includes('Двойной сет')) {
+                extendedDesc = 'Отличный выбор для компании из 2-3 человек! Включает 2 пиццы, 2 напитка и 2 закуски. Скидка 10% при заказе сета!';
+            } else if (product.name.includes('Сет на компанию')) {
+                extendedDesc = 'Идеальное решение для большой компании! 4 пиццы, 4 напитка и закуски. Экономьте 20% при заказе этого сета!';
+            } else if (product.name.includes('ФрешСтоп')) {
+                extendedDesc = 'Быстрый и вкусный перекус! 2 сочных бургера, 2 напитка и 2 закуски. Скидка 10% на весь набор!';
+            }
+
+            document.getElementById('modal-desc').innerText = extendedDesc;
+            document.getElementById('modal-price').innerText = product.price + ' ₽';
+            document.getElementById('modal-quantity').innerText = modalQuantity;
+
+            const modalImage = document.getElementById('modal-image');
+            const modalPlaceholder = document.getElementById('modal-image-placeholder');
+
+            if (product.imageUrl && product.imageUrl !== '' && product.imageUrl !== 'null') {
+                modalImage.src = product.imageUrl;
+                modalImage.style.display = 'block';
+                modalPlaceholder.style.display = 'none';
+            } else {
+                modalImage.style.display = 'none';
+                modalPlaceholder.style.display = 'flex';
+            }
+
+            document.getElementById('productModal').style.display = 'flex';
+        };
+
+        window.closeModal = function() {
+            document.getElementById('productModal').style.display = 'none';
+            currentProduct = null;
+        };
+
+        window.changeModalQuantity = function(delta) {
+            modalQuantity += delta;
+            if (modalQuantity < 1) modalQuantity = 1;
+            document.getElementById('modal-quantity').innerText = modalQuantity;
+        };
+
+        document.getElementById('modal-add-btn').onclick = function() {
+            if (currentProduct) {
+                window.addToCart(currentProduct, modalQuantity);
+                alert('Добавлено в корзину: ' + currentProduct.name + ' x' + modalQuantity);
+                window.closeModal();
+            }
+        };
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('productModal');
+            if (event.target === modal) window.closeModal();
+        };
+
+        updateCartCount();
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

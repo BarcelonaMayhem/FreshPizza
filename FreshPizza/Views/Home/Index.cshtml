@@ -1,0 +1,439 @@
+﻿@{
+    ViewData["Title"] = "FreshPizza";
+    Layout = "_Layout";
+}
+
+<style>
+    .hero-card {
+        background: linear-gradient(135deg, #1e88e5, #0d47a1);
+        border-radius: 20px;
+        padding: 60px 40px;
+        text-align: center;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+        .hero-card h1 {
+            font-size: 48px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .hero-card p {
+            font-size: 20px;
+            color: rgba(255,255,255,0.9);
+        }
+
+    .promo-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 30px;
+        margin-bottom: 60px;
+    }
+
+    .promo-card {
+        border-radius: 15px;
+        padding: 30px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 280px;
+        transition: transform 0.3s, box-shadow 0.3s;
+        cursor: pointer;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+        .promo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .promo-card .promo-title {
+            font-size: 24px;
+            font-weight: 900;
+            text-align: left;
+            letter-spacing: 0.5px;
+        }
+
+        .promo-card .promo-subtitle {
+            font-size: 18px;
+            font-weight: 700;
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        .promo-card.promo-1 {
+            background: #ffd54f;
+        }
+
+            .promo-card.promo-1 .promo-title {
+                color: #6a1b9a;
+            }
+
+            .promo-card.promo-1 .promo-subtitle {
+                color: #6a1b9a;
+            }
+
+        .promo-card.promo-2 {
+            background: #1e88e5;
+        }
+
+            .promo-card.promo-2 .promo-title {
+                color: white;
+            }
+
+            .promo-card.promo-2 .promo-subtitle {
+                color: white;
+            }
+
+        .promo-card.promo-3 {
+            background: #ff7043;
+        }
+
+            .promo-card.promo-3 .promo-title {
+                color: white;
+            }
+
+            .promo-card.promo-3 .promo-subtitle {
+                color: white;
+            }
+
+        .promo-card.promo-4 {
+            background: #ef5350;
+        }
+
+            .promo-card.promo-4 .promo-title {
+                color: white;
+            }
+
+            .promo-card.promo-4 .promo-subtitle {
+                color: white;
+            }
+
+    .section-title {
+        font-size: 32px;
+        margin-bottom: 30px;
+        position: relative;
+        display: inline-block;
+        padding-bottom: 10px;
+    }
+
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: #1e88e5;
+        }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 30px;
+    }
+
+    .product-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        transition: transform 0.3s;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        cursor: pointer;
+    }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+    .product-image {
+        background: linear-gradient(135deg, #e3f2fd, #bbdef5);
+        aspect-ratio: 1 / 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .product-info {
+        padding: 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-name {
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 8px;
+        cursor: pointer;
+    }
+
+        .product-name:hover {
+            color: #1e88e5;
+        }
+
+    .product-desc {
+        color: #7f8c8d;
+        font-size: 13px;
+        margin-bottom: 15px;
+        flex: 1;
+        line-height: 1.4;
+    }
+
+    .product-price {
+        font-size: 24px;
+        font-weight: bold;
+        color: #1e88e5;
+        margin-bottom: 15px;
+    }
+
+    .add-to-cart-btn {
+        width: 100%;
+        background: #1e88e5;
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+        .add-to-cart-btn:hover {
+            background: #0d47a1;
+        }
+
+        .add-to-cart-btn:disabled {
+            background: #b0bec5;
+            cursor: not-allowed;
+        }
+
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: bold;
+        margin-bottom: 8px;
+        width: fit-content;
+    }
+
+    .status-available {
+        background: #4caf50;
+        color: white;
+    }
+
+    .status-soon {
+        background: #ff9800;
+        color: white;
+    }
+
+    .status-out {
+        background: #f44336;
+        color: white;
+    }
+
+    @@media (max-width: 1200px) {
+        .products-grid, .promo-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @@media (max-width: 900px) {
+        .products-grid, .promo-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .products-grid, .promo-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hero-card h1 {
+            font-size: 32px;
+        }
+    }
+</style>
+
+<!-- Большая карточка-баннер -->
+<div class="hero-card">
+    <h1>Вкусная пицца с доставкой</h1>
+    <p>Свежие ингредиенты, быстрая доставка, лучшие цены</p>
+</div>
+
+<!-- Карточки акций -->
+<div class="promo-grid">
+    <div class="promo-card promo-1">
+        <div class="promo-title">Акция недели</div>
+        <div class="promo-subtitle">3 пиццы по цене двух</div>
+    </div>
+    <div class="promo-card promo-2">
+        <div class="promo-title">Скидка в день рождения</div>
+        <div class="promo-subtitle">По паспорту - 15%</div>
+    </div>
+    <div class="promo-card promo-3">
+        <div class="promo-title">Быстрая доставка</div>
+        <div class="promo-subtitle">Доставим за 40 минут</div>
+    </div>
+    <div class="promo-card promo-4">
+        <div class="promo-title">Зарегистрируйся сейчас</div>
+        <div class="promo-subtitle">Персональные скидки и бонусы</div>
+    </div>
+</div>
+
+<!-- Пиццы -->
+<h2 class="section-title">Популярные пиццы</h2>
+<div class="products-grid">
+    @foreach (var pizza in ViewBag.Pizzas)
+    {
+        <div class="product-card" data-id="@pizza.Id" data-name="@pizza.Name" data-price="@pizza.Price" data-desc="@pizza.Description" data-image="@pizza.ImageUrl">
+            <div class="product-image">
+                @if (!string.IsNullOrEmpty(pizza.ImageUrl))
+                {
+                    <img src="@pizza.ImageUrl" alt="@pizza.Name" />
+                }
+                else
+                {
+                    <span>[Фото]</span>
+                }
+            </div>
+            <div class="product-info">
+                @if (pizza.Status == "Available")
+                {
+                    <div class="status-badge status-available">В наличии</div>
+                }
+                else if (pizza.Status == "Soon")
+                {
+                    <div class="status-badge status-soon">Скоро будет</div>
+                }
+                else
+                {
+                    <div class="status-badge status-out">Нет в наличии</div>
+                }
+                <div class="product-name">@pizza.Name</div>
+                <div class="product-desc">@pizza.Description</div>
+                <div class="product-price">@pizza.Price ₽</div>
+                <button class="add-to-cart-btn" data-id="@pizza.Id" data-name="@pizza.Name" data-price="@pizza.Price" @(pizza.Status != "Available" ? "disabled" : "")>В корзину</button>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Бургеры -->
+<h2 class="section-title" style="margin-top: 40px;">Сочные бургеры</h2>
+<div class="products-grid">
+    @foreach (var burger in ViewBag.Burgers)
+    {
+        <div class="product-card" data-id="@burger.Id" data-name="@burger.Name" data-price="@burger.Price" data-desc="@burger.Description" data-image="@burger.ImageUrl">
+            <div class="product-image">
+                @if (!string.IsNullOrEmpty(burger.ImageUrl))
+                {
+                    <img src="@burger.ImageUrl" alt="@burger.Name" />
+                }
+                else
+                {
+                    <span>[Фото]</span>
+                }
+            </div>
+            <div class="product-info">
+                @if (burger.Status == "Available")
+                {
+                    <div class="status-badge status-available">В наличии</div>
+                }
+                else if (burger.Status == "Soon")
+                {
+                    <div class="status-badge status-soon">Скоро будет</div>
+                }
+                else
+                {
+                    <div class="status-badge status-out">Нет в наличии</div>
+                }
+                <div class="product-name">@burger.Name</div>
+                <div class="product-desc">@burger.Description</div>
+                <div class="product-price">@burger.Price ₽</div>
+                <button class="add-to-cart-btn" data-id="@burger.Id" data-name="@burger.Name" data-price="@burger.Price" @(burger.Status != "Available" ? "disabled" : "")>В корзину</button>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Закуски -->
+<h2 class="section-title" style="margin-top: 40px;">Закуски</h2>
+<div class="products-grid">
+    @foreach (var snack in ViewBag.Snacks)
+    {
+        <div class="product-card" data-id="@snack.Id" data-name="@snack.Name" data-price="@snack.Price" data-desc="@snack.Description" data-image="@snack.ImageUrl">
+            <div class="product-image">
+                @if (!string.IsNullOrEmpty(snack.ImageUrl))
+                {
+                    <img src="@snack.ImageUrl" alt="@snack.Name" />
+                }
+                else
+                {
+                    <span>[Фото]</span>
+                }
+            </div>
+            <div class="product-info">
+                @if (snack.Status == "Available")
+                {
+                    <div class="status-badge status-available">В наличии</div>
+                }
+                else if (snack.Status == "Soon")
+                {
+                    <div class="status-badge status-soon">Скоро будет</div>
+                }
+                else
+                {
+                    <div class="status-badge status-out">Нет в наличии</div>
+                }
+                <div class="product-name">@snack.Name</div>
+                <div class="product-desc">@snack.Description</div>
+                <div class="product-price">@snack.Price ₽</div>
+                <button class="add-to-cart-btn" data-id="@snack.Id" data-name="@snack.Name" data-price="@snack.Price" @(snack.Status != "Available" ? "disabled" : "")>В корзину</button>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const id = parseInt(this.dataset.id);
+            const name = this.dataset.name;
+            const price = parseInt(this.dataset.price);
+            if (window.addToCart) {
+                window.addToCart({ id, name, price }, 1);
+                alert('Добавлено в корзину: ' + name);
+            }
+        });
+    });
+
+    document.querySelectorAll('.product-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('add-to-cart-btn')) {
+                const product = {
+                    id: parseInt(card.dataset.id),
+                    name: card.dataset.name,
+                    price: parseInt(card.dataset.price),
+                    desc: card.dataset.desc,
+                    imageUrl: card.dataset.image
+                };
+                if (window.openModal) window.openModal(product);
+            }
+        });
+    });
+</script>

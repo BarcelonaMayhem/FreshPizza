@@ -1,0 +1,73 @@
+﻿@model List<FreshPizza.Models.Product>
+@{
+    ViewData["Title"] = "Бургеры";
+    Layout = "_Layout";
+}
+
+<h1 style="font-size: 36px; margin-bottom: 30px; color: #1e88e5;">Бургеры</h1>
+
+<div class="products-grid">
+    @foreach (var product in Model)
+    {
+        <div class="product-card" data-id="@product.Id" data-name="@product.Name" data-price="@product.Price" data-desc="@product.Description" data-image="@product.ImageUrl">
+            <div class="product-image">
+                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                {
+                    <img src="@product.ImageUrl" style="width: 100%; height: 100%; object-fit: cover;" />
+                }
+                else
+                {
+                    <span>[Фото]</span>
+                }
+            </div>
+            <div class="product-info">
+                @if (product.Status == "Available")
+                {
+                    <div class="status-badge status-available">В наличии</div>
+                }
+                else if (product.Status == "Soon")
+                {
+                    <div class="status-badge status-soon">Скоро будет</div>
+                }
+                else
+                {
+                    <div class="status-badge status-out">Нет в наличии</div>
+                }
+                <div class="product-name">@product.Name</div>
+                <div class="product-desc">@product.Description</div>
+                <div class="product-price">@product.Price ₽</div>
+                <button class="add-to-cart-btn" data-id="@product.Id" data-name="@product.Name" data-price="@product.Price">В корзину</button>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const id = parseInt(this.dataset.id);
+            const name = this.dataset.name;
+            const price = parseInt(this.dataset.price);
+            if (window.addToCart) {
+                window.addToCart({ id, name, price }, 1);
+                alert('Добавлено в корзину: ' + name);
+            }
+        });
+    });
+
+    document.querySelectorAll('.product-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('add-to-cart-btn')) {
+                const product = {
+                    id: parseInt(card.dataset.id),
+                    name: card.dataset.name,
+                    price: parseInt(card.dataset.price),
+                    desc: card.dataset.desc,
+                    imageUrl: card.dataset.image
+                };
+                if (window.openModal) window.openModal(product);
+            }
+        });
+    });
+</script>

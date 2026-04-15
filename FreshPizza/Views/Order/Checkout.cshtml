@@ -1,0 +1,124 @@
+﻿@{
+    ViewData["Title"] = "Оформление заказа";
+    Layout = "_Layout";
+}
+
+<style>
+    .checkout-card {
+        max-width: 600px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+        .checkout-card h1 {
+            color: #1e88e5;
+            margin-bottom: 30px;
+        }
+
+    .order-items {
+        margin-bottom: 20px;
+    }
+
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .total {
+        font-size: 24px;
+        font-weight: bold;
+        color: #1e88e5;
+        text-align: right;
+        margin: 20px 0;
+    }
+
+    .btn-submit {
+        width: 100%;
+        background: #4caf50;
+        color: white;
+        border: none;
+        padding: 15px;
+        border-radius: 10px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+        .btn-submit:hover {
+            background: #388e3c;
+        }
+</style>
+
+<div class="checkout-card">
+    <h1>Подтверждение заказа</h1>
+    <div id="order-items"></div>
+    <div id="total" class="total"></div>
+    <button class="btn-submit" onclick="placeOrder()">Подтвердить заказ</button>
+</div>
+
+<script>
+    let cart = [];
+
+    function loadCart() {
+        const saved = localStorage.getItem('checkout_cart') || localStorage.getItem('freshpizza_cart');
+        if (saved) {
+            cart = JSON.parse(saved);
+        }
+        renderOrder();
+    }
+
+    function renderOrder() {
+        const container = document.getElementById('order-items');
+        let total = 0;
+        let html = '';
+
+        for (const item of cart) {
+            const qty = item.quantity || 1;
+            const itemTotal = item.price * qty;
+            total += itemTotal;
+            html += `
+                <div class="order-item">
+                    <span>${escapeHtml(item.name)} x ${qty}</span>
+                    <span>${itemTotal} ₽</span>
+                </div>
+            `;
+        }
+
+        container.innerHTML = html;
+        document.getElementById('total').innerHTML = `Итого: ${total} ₽`;
+    }
+
+    async function placeOrder() {
+        const total = cart.reduce((sum, item) => sum + (item.price * (item.quantity || 1)), 0);
+
+        const response = await fetch('/Order/PlaceOrder', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items: cart, totalAmount: total })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            localStorage.removeItem('freshpizza_cart');
+            localStorage.removeItem('checkout_cart');
+            window.location.href = '/Order/Success?id=' + result.orderId;
+        } else {
+            alert(result.message);
+        }
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    loadCart();
+</script>

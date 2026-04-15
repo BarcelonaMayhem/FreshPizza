@@ -1,0 +1,141 @@
+﻿@model List<FreshPizza.Models.Product>
+@{
+    ViewData["Title"] = "Модерация товаров";
+    Layout = "_Layout";
+}
+
+<style>
+    .page-title {
+        font-size: 36px;
+        margin-bottom: 20px;
+        color: #1e88e5;
+    }
+
+    .moderator-table {
+        width: 100%;
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+        .moderator-table th {
+            background: #1e88e5;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .moderator-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+    .status-select {
+        padding: 5px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+    }
+
+    .status-available {
+        background: #4caf50;
+        color: white;
+    }
+
+    .status-soon {
+        background: #ff9800;
+        color: white;
+    }
+
+    .status-out {
+        background: #f44336;
+        color: white;
+    }
+
+    .btn-update {
+        background: #1e88e5;
+        color: white;
+        border: none;
+        padding: 5px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+</style>
+
+<h1 class="page-title">Модерация товаров</h1>
+
+<table class="moderator-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Изображение</th>
+            <th>Название</th>
+            <th>Категория</th>
+            <th>Текущий статус</th>
+            <th>Новый статус</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var product in Model)
+        {
+            <tr>
+                <td>@product.Id</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(product.ImageUrl))
+                    {
+                        <img src="@product.ImageUrl" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;" />
+                    }
+                    else
+                    {
+                        <span>[Нет фото]</span>
+                    }
+                </td>
+                <td>@product.Name</td>
+                <td>@product.Category</td>
+                <td>
+                    @{
+                        var statusText = "";
+                        var statusClass = "";
+                        if (product.Status == "Available") { statusText = "В наличии"; statusClass = "status-available"; }
+                        else if (product.Status == "Soon") { statusText = "Скоро будет"; statusClass = "status-soon"; }
+                        else { statusText = "Нет в наличии"; statusClass = "status-out"; }
+                    }
+                    <span class="status-badge @statusClass">@statusText</span>
+                </td>
+                <td>
+                    <select id="status-@product.Id" class="status-select">
+                        <option value="Available" selected="@(product.Status == "Available")">В наличии (зеленый)</option>
+                        <option value="Soon" selected="@(product.Status == "Soon")">Скоро будет (оранжевый)</option>
+                        <option value="OutOfStock" selected="@(product.Status == "OutOfStock")">Нет в наличии (красный)</option>
+                    </select>
+                </td>
+                <td>
+                    <button class="btn-update" onclick="updateStatus(@product.Id)">Обновить</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script>
+    function updateStatus(id) {
+        var select = document.getElementById('status-' + id);
+        var status = select.value;
+
+        fetch('/Moderator/UpdateStatus', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: id, status: status })
+        }).then(function() {
+            location.reload();
+        });
+    }
+</script>

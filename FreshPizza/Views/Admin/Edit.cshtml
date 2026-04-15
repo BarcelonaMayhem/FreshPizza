@@ -1,0 +1,154 @@
+﻿@model FreshPizza.Models.Product
+@{
+    ViewData["Title"] = "Редактирование товара";
+    Layout = "_Layout";
+}
+
+<style>
+    .form-card {
+        max-width: 600px;
+        margin: 0 auto;
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+        .form-card h1 {
+            color: #1e88e5;
+            margin-bottom: 30px;
+        }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+    .btn-save {
+        background: #4caf50;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-right: 10px;
+    }
+
+    .btn-cancel {
+        background: #999;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .image-preview {
+        margin-top: 10px;
+    }
+
+        .image-preview img {
+            max-width: 150px;
+            border-radius: 10px;
+        }
+</style>
+
+<div class="form-card">
+    <h1>Редактирование товара</h1>
+
+    <form method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-group">
+            <label>Название</label>
+            <input asp-for="Name" required />
+        </div>
+
+        <div class="form-group">
+            <label>Описание</label>
+            <textarea asp-for="Description" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Цена (₽)</label>
+            <input asp-for="Price" type="number" step="1" required />
+        </div>
+
+        <div class="form-group">
+            <label>Категория</label>
+            <select asp-for="Category">
+                <option value="Pizza">Пицца</option>
+                <option value="Burger">Бургер</option>
+                <option value="Snack">Закуска</option>
+                <option value="Drink">Напиток</option>
+                <option value="Set">Сет</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Путь к изображению (например: /images/pizza_name.jpg)</label>
+            <input asp-for="ImageUrl" placeholder="/images/ваше_фото.jpg" />
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <div class="image-preview">
+                    <img src="@Model.ImageUrl" alt="Preview" />
+                </div>
+            }
+        </div>
+
+        <div class="form-group">
+            <label>Статус</label>
+            <select asp-for="Status">
+                <option value="Available">В наличии</option>
+                <option value="Soon">Скоро будет</option>
+                <option value="OutOfStock">Нет в наличии</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Тег (для фильтрации)</label>
+            <select asp-for="Tag">
+                <option value="0">Нет</option>
+                <option value="1">Веганская</option>
+                <option value="2">Мясная</option>
+                <option value="3">Острая</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>
+                <input type="checkbox" asp-for="IsVisible" />
+                Виден для клиентов
+            </label>
+        </div>
+
+        @if (Model.Category == "Drink")
+        {
+            <div class="form-group">
+                <label>Тип напитка</label>
+                <select asp-for="DrinkType">
+                    <option value="">Не выбран</option>
+                    <option value="Cold">Холодный</option>
+                    <option value="Hot">Горячий</option>
+                </select>
+            </div>
+        }
+
+        <button type="submit" class="btn-save">Сохранить</button>
+        <a href="/Admin" class="btn-cancel">Отмена</a>
+    </form>
+</div>

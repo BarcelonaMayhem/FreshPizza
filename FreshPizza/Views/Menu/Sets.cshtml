@@ -1,0 +1,183 @@
+﻿@{
+    ViewData["Title"] = "Сеты";
+    Layout = "_Layout";
+}
+
+@{
+    var sets = ViewBag.Sets as List<FreshPizza.Models.Product> ?? new List<FreshPizza.Models.Product>();
+}
+
+<style>
+    .page-title {
+        font-size: 36px;
+        margin-bottom: 30px;
+        color: #1e88e5;
+    }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 30px;
+    }
+
+    .product-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        transition: transform 0.3s;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        cursor: pointer;
+    }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .product-image {
+        background: linear-gradient(135deg, #e3f2fd, #bbdef5);
+        aspect-ratio: 1 / 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .product-info {
+        padding: 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-name {
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .product-desc {
+        color: #7f8c8d;
+        font-size: 13px;
+        margin-bottom: 15px;
+        flex: 1;
+        line-height: 1.4;
+    }
+
+    .product-price {
+        font-size: 24px;
+        font-weight: bold;
+        color: #1e88e5;
+        margin-bottom: 15px;
+    }
+
+    .add-to-cart-btn {
+        width: 100%;
+        background: #1e88e5;
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+        .add-to-cart-btn:hover {
+            background: #0d47a1;
+        }
+
+    @@media (max-width: 1200px) {
+        .products-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @@media (max-width: 900px) {
+        .products-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .products-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<h1 class="page-title">Сеты</h1>
+
+<div class="products-grid">
+    @foreach (var product in sets)
+    {
+        <div class="product-card" data-id="@product.Id" data-name="@product.Name" data-price="@product.Price" data-desc="@product.Description" data-image="@product.ImageUrl">
+            <div class="product-image">
+                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                {
+                    <img src="@product.ImageUrl" />
+                }
+                else
+                {
+                    <span>[Фото]</span>
+                }
+            </div>
+            <div class="product-info">
+                @if (product.Status == "Available")
+                {
+                    <div class="status-badge status-available">В наличии</div>
+                }
+                else if (product.Status == "Soon")
+                {
+                    <div class="status-badge status-soon">Скоро будет</div>
+                }
+                else
+                {
+                    <div class="status-badge status-out">Нет в наличии</div>
+                }
+                <div class="product-name">@product.Name</div>
+                <div class="product-desc">@product.Description</div>
+                <div class="product-price">@product.Price ₽</div>
+                <button class="add-to-cart-btn" data-id="@product.Id" data-name="@product.Name" data-price="@product.Price">В корзину</button>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const id = parseInt(this.dataset.id);
+            const name = this.dataset.name;
+            const price = parseInt(this.dataset.price);
+            if (window.addToCart) {
+                window.addToCart({ id, name, price }, 1);
+                alert('Добавлено в корзину: ' + name);
+            }
+        });
+    });
+
+    document.querySelectorAll('.product-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('add-to-cart-btn')) {
+                const product = {
+                    id: parseInt(card.dataset.id),
+                    name: card.dataset.name,
+                    price: parseInt(card.dataset.price),
+                    desc: card.dataset.desc,
+                    imageUrl: card.dataset.image
+                };
+                if (window.openModal) window.openModal(product);
+            }
+        });
+    });
+</script>

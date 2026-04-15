@@ -1,0 +1,126 @@
+﻿@model List<FreshPizza.Models.Product>
+@{
+    ViewData["Title"] = "Пиццы";
+    Layout = "_Layout";
+}
+
+<h1 style="font-size: 36px; margin-bottom: 20px; color: #1e88e5;">Пиццы</h1>
+
+
+<!-- Фильтры -->
+<div class="filter-bar">
+    <a href="/Menu/Pizzas" class="filter-btn @(ViewBag.SelectedFilter == null ? "active" : "")">Все</a>
+    <a href="/Menu/Pizzas?filter=vegan" class="filter-btn @(ViewBag.SelectedFilter == "vegan" ? "active" : "")">Веганские</a>
+    <a href="/Menu/Pizzas?filter=meat" class="filter-btn @(ViewBag.SelectedFilter == "meat" ? "active" : "")">Мясные</a>
+    <a href="/Menu/Pizzas?filter=spicy" class="filter-btn @(ViewBag.SelectedFilter == "spicy" ? "active" : "")">Острые</a>
+
+    <div class="price-filter">
+        <span>Цена:</span>
+        <input type="number" id="minPrice" placeholder="от" value="0">
+        <span>-</span>
+        <input type="number" id="maxPrice" placeholder="до" value="2000">
+        <button id="priceFilterBtn">Применить</button>
+    </div>
+</div>
+
+<div class="products-grid">
+    @foreach (var product in Model)
+    {
+        var spicyEmoji = "";
+        if (product.Tag == FreshPizza.Models.ProductTag.Spicy) spicyEmoji = "🌶️";
+        else if (product.Tag == FreshPizza.Models.ProductTag.Vegan) spicyEmoji = "🌱";
+
+        <div class="product-card" data-id="@product.Id" data-name="@product.Name" data-price="@product.Price" data-desc="@product.Description" data-image="@product.ImageUrl" data-price-value="@product.Price">
+            <div class="product-image">
+                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                {
+                    <img src="@product.ImageUrl" alt="@product.Name" />
+                }
+                else
+                {
+                    <span>[Фото]</span>
+                }
+            </div>
+            <div class="product-info">
+                @if (product.Status == "Available")
+                {
+                    <div class="status-badge status-available">В наличии</div>
+                }
+                else if (product.Status == "Soon")
+                {
+                    <div class="status-badge status-soon">Скоро будет</div>
+                }
+                else
+                {
+                    <div class="status-badge status-out">Нет в наличии</div>
+                }
+                <div class="product-name">
+                    @product.Name
+                    @if (!string.IsNullOrEmpty(spicyEmoji))
+                    {
+                        <span class="spicy-emoji">@spicyEmoji</span>
+                    }
+                </div>
+                <div class="product-desc">@product.Description</div>
+                <div class="product-price">@product.Price ₽</div>
+                <button class="add-to-cart-btn" data-id="@product.Id" data-name="@product.Name" data-price="@product.Price">В корзину</button>
+            </div>
+        </div>
+    }
+</div>
+
+
+<script>
+    // Фильтр по цене
+    let currentMinPrice = 0;
+    let currentMaxPrice = 2000;
+
+    function filterByPrice() {
+        const cards = document.querySelectorAll('.product-card');
+        cards.forEach(card => {
+            const price = parseInt(card.dataset.priceValue);
+            const priceMatch = price >= currentMinPrice && price <= currentMaxPrice;
+            if (priceMatch) {
+                card.style.display = '';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    document.getElementById('priceFilterBtn').addEventListener('click', function() {
+        currentMinPrice = parseInt(document.getElementById('minPrice').value) || 0;
+        currentMaxPrice = parseInt(document.getElementById('maxPrice').value) || 2000;
+        filterByPrice();
+    });
+
+    // Кнопки "В корзину"
+    document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const id = parseInt(this.dataset.id);
+            const name = this.dataset.name;
+            const price = parseInt(this.dataset.price);
+            if (window.addToCart) {
+                window.addToCart({ id, name, price }, 1);
+                alert('Добавлено в корзину: ' + name);
+            }
+        });
+    });
+
+    // Клик по карточке для открытия модального окна
+    document.querySelectorAll('.product-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('add-to-cart-btn')) {
+                const product = {
+                    id: parseInt(card.dataset.id),
+                    name: card.dataset.name,
+                    price: parseInt(card.dataset.price),
+                    desc: card.dataset.desc,
+                    imageUrl: card.dataset.image
+                };
+                if (window.openModal) window.openModal(product);
+            }
+        });
+    });
+</script>
